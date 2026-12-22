@@ -23,7 +23,10 @@
     }
   },
   "files": [
-    "dist",
+    "dist/*.mjs",
+    "!dist/contracts.mjs",
+    "dist/index.d.mts",
+    "dist/contracts.d.mts",
     "ui"
   ],
   "devDependencies": {

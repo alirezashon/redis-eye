@@ -12,7 +12,7 @@ import { failure } from "./transport.mjs";
 
 const assets = new Map<string, [string, string]>([
   ["", ["../ui/index.html", "text/html"]],
-  ["app.mjs", ["../ui/app.mjs", "text/javascript"]],
+  ["app.mjs", ["app.mjs", "text/javascript"]],
   ["i18n.mjs", ["i18n.mjs", "text/javascript"]],
   ["style.css", ["../ui/style.css", "text/css"]],
   ["commands.mjs", ["commands.mjs", "text/javascript"]],
@@ -86,6 +86,10 @@ export function createRedisEye({
   const loaded = new Map<string, string>();
   const actions: AuditEvent[] = [];
   let active = 0;
+  // Per handler budget, shared across connections to limit load on the same server.
+  let windowStart = performance.now(),
+    reads = 0,
+    writes = 0;
   return async function handle(request: Request) {
     const { pathname } = new URL(request.url);
     if (pathname !== basePath && !pathname.startsWith(basePath + "/"))
@@ -163,6 +167,13 @@ export function createRedisEye({
           actions: actions.filter((item) => item.profile === profile.id),
         });
       const start = performance.now();
+      if (start - windowStart >= 10000) {
+        windowStart = start;
+        reads = 0;
+        writes = 0;
+      }
+      if (input.action === "write" ? ++writes > 10 : ++reads > 80)
+        throw failure("busy", 429);
       let outcome: AuditEvent["outcome"] = "failed";
       try {
         const response = await execute(profile, input, identity.write === true);

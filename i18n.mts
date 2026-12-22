@@ -1,5 +1,5 @@
 export const labels = {
-  explorer: { en: "Explorer", fa: "مرور کلیدها", ar: "مستكشف المفاتيح" },
+  explorer: { en: "Explorer", fa: "مرور کلیدها", ar: "المفاتيح" },
   console: { en: "Console", fa: "کنسول", ar: "وحدة الأوامر" },
   overview: { en: "Overview", fa: "نمای کلی", ar: "نظرة عامة" },
   history: { en: "History", fa: "تاریخچه", ar: "السجل" },
@@ -89,9 +89,9 @@ export const labels = {
   latency: { en: "Latency", fa: "تأخیر", ar: "زمن الاستجابة" },
   clients: { en: "Clients", fa: "کارخواه‌ها", ar: "العملاء" },
   hits: {
-    en: "Cache hits",
-    fa: "یافتن در حافظهٔ نهان",
-    ar: "إصابات الذاكرة المؤقتة",
+    en: "Hit rate",
+    fa: "نرخ موفقیت کش",
+    ar: "نسبة الإصابة",
   },
   ops: {
     en: "Operations per second",
@@ -113,7 +113,7 @@ export const labels = {
     fa: "دستورها فقط خواندنی‌اند. Tab برای تکمیل و Enter برای اجرا.",
     ar: "أوامر للقراءة فقط. اضغط Tab للإكمال وEnter للتنفيذ.",
   },
-  recent: { en: "Recent commands", fa: "دستورهای اخیر", ar: "الأوامر الأخيرة" },
+  recent: { en: "Recent writes", fa: "تغییرات اخیر", ar: "التغييرات الأخيرة" },
   operation: { en: "Operation", fa: "عملیات", ar: "العملية" },
   time: { en: "Time", fa: "زمان", ar: "الوقت" },
   actor: { en: "User", fa: "کاربر", ar: "المستخدم" },

@@ -272,7 +272,13 @@ test(
         const target = { key, confirm: key, version: snapshot.version };
         await run("write", { ...target, op: "persist" });
         assert.equal(await raw("PTTL", real), -1);
+        await assert.rejects(
+          run("write", { ...target, op: "expire", seconds: 90 }),
+          { code: "conflict" },
+        );
+        target.version = (await run("inspect", { key })).version;
         await run("write", { ...target, op: "expire", seconds: 90 });
+        target.version = (await run("inspect", { key })).version;
         assert.ok((await raw("PTTL", real)) > 0);
         await run("write", { ...target, op: "delete" });
         assert.equal(await raw("EXISTS", real), 0);

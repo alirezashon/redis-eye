@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="__LOCALE__" data-root="__ROOT__">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="color-scheme" content="dark light" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath fill='%23ff7068' d='M0 24Q20 0 40 24Q20 48 0 24'/%3E%3Cpath fill='%2350e1be' d='M0 18Q20 -6 40 18Q20 42 0 18'/%3E%3Ccircle cx='20' cy='18' r='9' fill='%230a1018'/%3E%3Ccircle cx='17' cy='14' r='3' fill='white'/%3E%3C/svg%3E"
+    />
+    <title>Redis Eye</title>
+    <link rel="stylesheet" href="__ROOT__/style.css" />
+    <script type="module" src="__ROOT__/app.mjs"></script>
+  </head>
+  <body>
+    <header>
+      <div class="wrap bar">
+        <a id="back" hidden>↩</a>
+        <div class="brand" dir="ltr">
+          <div class="eye"><i></i><b></b></div>
+          Redis <strong>Eye</strong>
+        </div>
+        <nav></nav>
+        <div class="row tools">
+          <select id="lang">
+            <option value="fa">فارسی</option>
+            <option value="ar">العربية</option>
+            <option value="en">English</option>
+          </select>
+          <button id="theme"></button>
+        </div>
+      </div>
+    </header>
+    <main class="wrap">
+      <div class="bar connection">
+        <div class="row">
+          <span id="status" role="status">•••</span
+          ><select id="profile"></select>
+        </div>
+        <code id="scope" dir="ltr"></code>
+        <span id="access"></span>
+        <button id="refresh"></button>
+      </div>
+      <div id="banner" role="alert" hidden></div>
+      <div id="stats"></div>
+      <section id="explorer">
+        <form id="find" class="row">
+          <div class="row search">
+            <select id="mode"></select
+            ><input
+              id="term"
+              dir="auto"
+              autocomplete="off"
+              spellcheck="false"
+              maxlength="512"
+            /><button type="button" id="clear">×</button>
+          </div>
+          <select id="type"></select
+          ><select id="ttl"></select>
+          <button class="primary" id="search"></button>
+        </form>
+        <div class="row" id="chips"></div>
+        <small id="hint"></small>
+        <div class="panes">
+          <article class="keys">
+            <div class="row title">
+              <h2 id="keys"></h2>
+              <span id="count"></span
+              ><select id="sort"></select
+              ><button id="create"></button>
+            </div>
+            <div id="results"></div>
+            <div class="row foot">
+              <small id="summary"></small><button id="more"></button>
+            </div>
+          </article>
+          <article id="detail"></article>
+        </div>
+      </section>
+      <section id="overview" hidden>
+        <article>
+          <div class="row title">
+            <h2 data-label="server"></h2>
+            <label
+              ><input type="checkbox" id="auto" /><span data-label="auto"></span
+            ></label>
+          </div>
+          <div id="metrics"></div>
+        </article>
+      </section>
+      <section id="console" hidden>
+        <article>
+          <div class="title row">
+            <h2 data-label="console"></h2>
+            <small data-label="commandHint"></small>
+          </div>
+          <form class="row" id="run">
+            <span dir="ltr">›_</span
+            ><input
+              dir="ltr"
+              placeholder="PING"
+              id="cmd"
+              autocomplete="off"
+              spellcheck="false"
+            /><button class="primary" data-label="run"></button>
+          </form>
+          <div class="panes">
+            <div id="suggest"></div>
+            <pre dir="ltr" id="output"></pre>
+          </div>
+        </article>
+      </section>
+      <section id="history" hidden>
+        <article>
+          <div class="title row"><h2 data-label="recent"></h2></div>
+          <div id="events"></div>
+        </article>
+      </section>
+    </main>
+    <dialog><form id="edit" autocomplete="off"></form></dialog>
+    <div id="toast" role="status" hidden></div>
+  </body>
+</html>

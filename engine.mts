@@ -49,7 +49,7 @@ function string(value: unknown, max = 1024): string {
 function validKey(key: string) {
   return (
     key.length > 0 &&
-    !/[\u0000-\u001f\u007f]/u.test(key) &&
+    !/[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/u.test(key) &&
     !sensitive.test(key) &&
     Buffer.byteLength(key) <= 1024
   );
@@ -254,17 +254,25 @@ async function inspect(
   position = "0",
 ): Promise<Inspection> {
   const key = scoped(profile, name);
-  const [type, ttl, bytes, encoding, idle] = await redis.pipeline([
+  const [type, ttl, bytes, encoding, idle, expireAt] = await redis.pipeline([
     ["TYPE", key],
     ["PTTL", key],
     ["MEMORY", "USAGE", key, "SAMPLES", 5],
     ["OBJECT", "ENCODING", key],
     ["OBJECT", "IDLETIME", key],
+    ["PEXPIRETIME", key],
   ]);
   if (type instanceof Error) throw type;
   if (ttl instanceof Error) throw ttl;
   assert(type !== "none" && ttl !== -2, "missing", 404);
   assert(typeof type === "string" && typeof ttl === "number", "protocol", 502);
+  // Older servers or restrictive ACLs may lack PEXPIRETIME.
+  const expiry =
+    typeof expireAt === "number"
+      ? expireAt
+      : ttl < 0
+        ? "persistent"
+        : "expiring";
   const result: Inspection = {
     key: name,
     type,
@@ -287,7 +295,7 @@ async function inspect(
       typeof result.value === "string" &&
       result.size === raw.length
     ) {
-      result.version = version(profile, name, type, result.value);
+      result.version = version(profile, name, type, [expiry, result.value]);
     }
     return result;
   }
@@ -351,7 +359,7 @@ async function inspect(
     type !== "stream" &&
     rows.every((row) => row.every((cell) => typeof cell === "string"))
   ) {
-    result.version = version(profile, name, type, rows);
+    result.version = version(profile, name, type, [expiry, rows]);
   }
   return result;
 }
@@ -368,7 +376,10 @@ function mutation(snapshot: Inspection, key: string, input: Mutation) {
     );
     return ["EXPIRE", key, input.seconds];
   }
-  if (op === "persist") return ["PERSIST", key];
+  if (op === "persist") {
+    assert(snapshot.ttl >= 0, "conflict", 409);
+    return ["PERSIST", key];
+  }
   if (op === "update" && snapshot.type === "string") {
     const value = string(input.value, maxString);
     if (/^\s*[\[{]/.test(String(snapshot.value))) {
@@ -441,7 +452,11 @@ async function write(redis: Redis, profile: Profile, input: Mutation) {
   await redis.command("MULTI");
   await redis.command(...args);
   const result = await redis.command("EXEC");
-  assert(Array.isArray(result) && result[0] !== null, "conflict", 409);
+  assert(
+    Array.isArray(result) && result.length === 1 && result[0] !== null,
+    "conflict",
+    409,
+  );
   if (result[0] instanceof Error) throw result[0];
   return { ok: true };
 }
@@ -480,7 +495,7 @@ export async function execute(
         if (args[0] === "INFO") {
           const info = await overview(redis);
           const raw = bulk(await redis.command(...args));
-          const fields = Object.fromEntries(
+          const fields: Record<string, string> = Object.fromEntries(
             raw
               .toString()
               .split("\r\n")
