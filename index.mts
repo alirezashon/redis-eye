@@ -13,6 +13,7 @@ import { failure } from "./transport.mjs";
 const assets = new Map<string, [string, string]>([
   ["", ["../ui/index.html", "text/html"]],
   ["app.mjs", ["app.mjs", "text/javascript"]],
+  ["rpc.mjs", ["rpc.mjs", "text/javascript"]],
   ["i18n.mjs", ["i18n.mjs", "text/javascript"]],
   ["style.css", ["../ui/style.css", "text/css"]],
   ["commands.mjs", ["commands.mjs", "text/javascript"]],

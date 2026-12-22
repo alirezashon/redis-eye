@@ -1,45 +1,106 @@
 # Redis Eye
 
-Explore Redis from a browser with Node.js 22.17+ and no runtime dependencies. English, فارسی and العربية. The browser and server are written in strict TypeScript. No telemetry, CDN, remote inference or build tool is required by a packaged installation.
+[Website](https://alirezashon.github.io/redis-eye/) · [Try the dashboard](https://alirezashon.github.io/redis-eye/play/) · [Documentation](https://alirezashon.github.io/redis-eye/docs/) · [فارسی](https://alirezashon.github.io/redis-eye/fa/docs/) · [العربية](https://alirezashon.github.io/redis-eye/ar/docs/)
 
-## Run
+Explore Redis from your Node.js admin panel or a local browser. Find a key, check its expiry and memory usage, inspect JSON or collections, and run a read-only command without leaving your application.
 
-Build a checkout with `npm ci` then `npm run build`. Run tests with `npm test`. The integration suite starts its own disposable Redis Unix socket when redis-server is installed on Unix. Use `npm pack` to create an installable archive. Install it with `npm install ./<archive>.tgz` and run `npx --no-install redis-eye`. For a source checkout use `npm start`.
+**Node.js 22.17+** · ESM and TypeScript declarations · Zero runtime dependencies · English, Persian and Arabic · Offline dashboard assets
 
-Set `REDIS_EYE_PASSWORD` via your environment or secret manager (at least 12 characters), then open http://127.0.0.1:4312/redis as admin. The CLI binds only to IPv4 loopback. Use a private workstation. Set `REDIS_URL` for a Redis or TLS endpoint, `REDIS_EYE_PREFIX` to constrain key names, `REDIS_EYE_LANGUAGE` to en, fa or ar and `REDIS_EYE_PORT` to change the HTTP port. The default endpoint is 127.0.0.1 port 6379, database 0. Writes are off unless `REDIS_EYE_WRITE=1`.
+## Install
 
-For multiple connections point `REDIS_EYE_CONFIG` at a private JSON file outside the application and web root. The array replaces the simple connection settings. Keep the file readable only by its owner. Example
-
-```json
-[
-  {"id":"local","host":"127.0.0.1","port":6379,"database":1,"prefix":"catalog:",
-   "shortcuts":[{"label":{"en":"Banners","fa":"بنرها","ar":"اللافتات"},"pattern":"banner:*"}]}
-]
+```sh
+npm i @alirezashon/redis-eye
 ```
 
-A profile accepts `url` (redis or rediss), host/port with optional username and password, or `socketPath`. Explicit database overrides the URL. Use tls and optional PEM ca/cert/key for TLS. Point at a direct Redis endpoint. Cluster discovery, redirects, Sentinel failover and arbitrary module commands are outside this version.
+Use the full package name. The unscoped package belongs to another project. To install from the source repository, use `npm i github:alirezashon/redis-eye`.
 
-## Embed
+### Run on your workstation
 
-Mount the exported Fetch handler on /redis and all descendants with GET and POST. Construct it once per application process. Supply a fixed origin, your own session verifier and profiles from server-only configuration. Enforce identity and permission on each request.
+Start a local Redis server or set `REDIS_URL` to a direct Redis endpoint. The CLI needs a separate dashboard password. Here is one way to generate a temporary one in PowerShell.
+
+```powershell
+$env:REDIS_EYE_PASSWORD = node -p "require('node:crypto').randomBytes(24).toString('base64url')"
+$env:REDIS_EYE_PASSWORD
+npx --no-install redis-eye
+```
+
+In Bash you can enter your own password of at least 12 characters without displaying it.
+
+```bash
+read -rs -p 'Dashboard password: ' REDIS_EYE_PASSWORD
+export REDIS_EYE_PASSWORD
+npx --no-install redis-eye
+```
+
+Open [the local dashboard](http://127.0.0.1:4312/redis) and sign in as **admin**. Use the dashboard password, separate from Redis credentials. Run `PING` in Console and expect `PONG`. The CLI listens on IPv4 loopback only. Stop it with Ctrl+C.
+
+## Mount in an admin app
+
+Create the handler **once per process**. Route GET and POST for `/redis` and its descendants to it, including assets and `/redis/rpc`. Supply a fixed public origin, server-only connection settings and your existing session check.
 
 ```ts
-import {createRedisEye, type RedisEyeProfile} from "@alirezashon/redis-eye";
-export function mount(profiles: RedisEyeProfile[], verify: (r: Request) => Promise<string | null>) {
+import { createRedisEye, type RedisEyeProfile } from "@alirezashon/redis-eye";
+
+export function mount(
+  profiles: RedisEyeProfile[],
+  verifyOperator: (request: Request) => Promise<string | null>
+) {
   return createRedisEye({
-    profiles, origin: "https://admin.example.org", language: "fa", backPath: "/",
+    profiles,
+    origin: "https://admin.example.org",
+    basePath: "/redis",
+    backPath: "/",
+    language: "fa",
+    rtlFont: "tanha",
     async authorize(request) {
-      const subject = await verify(request);
-      return subject ? {subject, write: false} : null;
+      const subject = await verifyOperator(request);
+      return subject ? { subject, write: false } : null;
     }
   });
 }
 ```
 
-## Operational boundaries
+The returned function takes a Fetch `Request` and resolves to a `Response`. Your verifier should return an identifier only for operators allowed to see every supplied profile. [Integration examples](https://alirezashon.github.io/redis-eye/docs/integration/) include a Node.js route and multiple profiles.
 
-* Restrict the server account with Redis ACLs and isolated databases. The prefix is prepended to relative keys. The app filters common credential and session key names. This heuristic cannot classify arbitrary private values. Grant inspection only to trusted operators. Server statistics and DBSIZE cover the server and selected database, respectively.
-* Browser requests cannot change endpoints. Console commands use a bounded read-only allowlist. Press Tab to complete an example and Enter to run it. SCAN is incremental. Results can change while paging. Search inspects at most the first 8 KiB of each string per candidate. Local suggestions infer patterns and JSON shape from samples. Exact lookup avoids scanning.
-* To permit writes, enable both profile.writable and identity.write, then narrow the allowed relative prefixes with writePrefixes. An empty list denies all writes. Deleting a key unlinks it immediately. Each mutation requires a matching key name. Existing records require a complete versioned snapshot and a WATCH transaction. Creation uses SET NX. String updates use XX KEEPTTL. Expiry comparisons use PEXPIRETIME when available, otherwise only persistence state. Refresh after an interrupted write. No automatic replay.
-* String previews stop at 256 KiB. Partial data, binary data and streams are read-only. Hash, list, set and sorted set edits require a complete single-page snapshot. The connection reply budget is 4 MiB. The handler caps concurrency at six, reads at 80 and writes at 10 per ten-second window per process. Protect the host login and apply your own gateway limits.
-* The in-memory ledger retains the last 100 attempted mutations that reached the engine. It stores subject, profile, operation, time, key fingerprint and outcome. Provide an audit callback for durable records. No Redis values are included.
+## What you can inspect
+
+- Find a key by name, glob, exact match, string content, data type or expiry. Exact match avoids scanning. SCAN results may change while paging.
+- Inspect strings, hashes, lists, sets, sorted sets and streams. Switch between formatted JSON, its original text and an inferred structure. Inference runs in the browser.
+- Compare used memory, cache hit rate, commands per second and latency. Server statistics and database size extend beyond key prefixes.
+- Press Tab to complete a console example and Enter to run it. The [command reference](https://alirezashon.github.io/redis-eye/docs/commands/) lists the accepted syntax.
+
+## Configuration
+
+| Variable | CLI behavior |
+| --- | --- |
+| `REDIS_EYE_PASSWORD` | Required, at least 12 characters |
+| `REDIS_URL` | Defaults to `redis://127.0.0.1:6379/0`. Use `rediss://` for TLS |
+| `REDIS_EYE_PORT` | HTTP port, default `4312` |
+| `REDIS_EYE_PREFIX` | Prefix added to each relative key |
+| `REDIS_EYE_LANGUAGE` | `en` by default, `fa` or `ar`. A saved browser preference takes priority |
+| `REDIS_EYE_RTL_FONT` | `system` by default. Set `tanha` for the bundled Persian and Arabic font |
+| `REDIS_EYE_WRITE` | `1` enables dashboard edits on the single default profile |
+| `REDIS_EYE_CONFIG` | Path to a private JSON array of profiles replacing URL, prefix and write settings |
+
+The [Tanha font](https://github.com/rastikerdar/tanha-font) and its license notices ship in `ui/fonts`. Enable it with `rtlFont: "tanha"` or the CLI variable. No font install, build step, external CDN or telemetry is needed. The npm archive includes the CLI, Fetch handler, types, browser modules, styles and font. The marketing site, demo fixtures, tests and build tools stay in the repository.
+
+## Operating limits
+
+Use Redis ACLs and isolated databases. Filtering common credential and session key names is a heuristic. Treat all visible data as sensitive. Point to a direct Redis instance or Unix socket. There is no cluster discovery, redirect handling or Sentinel failover.
+
+Writes are off by default. For embedded use, require both `profile.writable` and `identity.write`. Restrict relative keys with `writePrefixes`. An empty array denies every mutation. The console remains read-only. Existing records require a complete versioned snapshot and matching confirmation. Refresh after conflicts or interrupted writes. Deletion uses `UNLINK` and removes the key immediately.
+
+String previews stop at 256 KiB. Value search checks the first 8 KiB of each candidate string. Partial data, binary values and streams remain read-only. See [operations and troubleshooting](https://alirezashon.github.io/redis-eye/docs/operations/) for audit events and request budgets.
+
+## Develop
+
+```sh
+npm ci
+npm test
+npm run test:package
+npm run site
+```
+
+The integration suite starts a disposable Unix socket when `redis-server` is available on Unix. The package test installs a fresh tarball offline. Serve `website/out` with a static HTTP server to preview the documentation.
+
+[Source](https://github.com/alirezashon/redis-eye) · [Issues](https://github.com/alirezashon/redis-eye/issues) · [Money Tour](https://alirezashon.github.io/money-tour/)
