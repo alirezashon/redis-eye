@@ -45,6 +45,7 @@ for (const file of [
   "site.js",
   "style.css",
   "logo.svg",
+  "google4b703fcf2759de91.html",
   "fonts",
   "screens",
 ])
