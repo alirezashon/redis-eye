@@ -6,6 +6,16 @@ Explore Redis from your Node.js admin panel or a local browser. Find a key, chec
 
 **Node.js 22.17+** · ESM and TypeScript declarations · Zero runtime dependencies · English, Persian and Arabic · Offline dashboard assets
 
+## Inside the dashboard
+
+These screenshots show the English dashboard with sample store data. Open any image to view it at full size.
+
+[![Inspect the JSON value, memory and expiry of cart:42](https://alirezashon.github.io/redis-eye/screens/inspect.png)](https://alirezashon.github.io/redis-eye/screens/inspect.png)
+
+| Key explorer | Server overview | Command console |
+| --- | --- | --- |
+| [![Browse Redis key types](https://alirezashon.github.io/redis-eye/screens/explorer.png)](https://alirezashon.github.io/redis-eye/screens/explorer.png) | [![Check memory and hit rate](https://alirezashon.github.io/redis-eye/screens/overview.png)](https://alirezashon.github.io/redis-eye/screens/overview.png) | [![Read profile fields with HMGET](https://alirezashon.github.io/redis-eye/screens/console.png)](https://alirezashon.github.io/redis-eye/screens/console.png) |
+
 ## Install
 
 ```sh
