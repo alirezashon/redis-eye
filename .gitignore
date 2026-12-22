@@ -1,0 +1,10 @@
+node_modules/
+.env*
+*.log
+*.tgz
+*.pem
+*.key
+*.rdb
+config.local.*
+.private/
+.DS_Store
