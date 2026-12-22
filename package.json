@@ -1,15 +1,27 @@
 {
-  "name": "@feshkalialiakbar-spec/redis-eye",
+  "name": "@alirezashon/redis-eye",
   "version": "0.1.0",
   "type": "module",
-  "description": "A Redis explorer and command console in English, Persian and Arabic",
-  "repository": "github:feshkalialiakbar-spec/redis-eye",
+  "description": "Embeddable Redis explorer and read-only command console for Node.js, in English, Persian and Arabic.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/alirezashon/redis-eye.git"
+  },
+  "homepage": "https://alirezashon.github.io/redis-eye/",
+  "bugs": { "url": "https://github.com/alirezashon/redis-eye/issues" },
+  "author": "alirezashon",
+  "keywords": ["redis", "redis-gui", "redis-client", "nodejs", "dashboard", "key-browser", "redis-console", "typescript", "rtl"],
+  "publishConfig": { "access": "public" },
+  "types": "./dist/index.d.mts",
+  "main": "./dist/index.mjs",
   "engines": {
     "node": ">=22.17"
   },
   "scripts": {
     "build": "tsc",
-    "prepack": "npm run build",
+    "prepare": "node scripts/prepare.mjs",
+    "site": "npm run build && node website/build.mjs",
+    "test:package": "node scripts/test-package.mjs",
     "test": "npm run build && node --test test/*.test.mjs",
     "start": "node dist/cli.mjs"
   },
@@ -27,7 +39,9 @@
     "!dist/contracts.mjs",
     "dist/index.d.mts",
     "dist/contracts.d.mts",
-    "ui"
+    "ui/index.html",
+    "ui/style.css",
+    "ui/fonts/"
   ],
   "devDependencies": {
     "typescript": "5.9.3",

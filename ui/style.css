@@ -1,3 +1,9 @@
+@font-face {
+  font-family: "Redis Eye Tanha";
+  src: url("./fonts/Tanha.woff2") format("woff2");
+  font-display: swap;
+  unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF;
+}
 :root {
   color-scheme: dark;
   --bg: #0a1018;
@@ -44,6 +50,9 @@ body {
 }
 [dir="rtl"] body {
   font-family: Vazirmatn, Tahoma, Arial, sans-serif;
+}
+[dir="rtl"][data-rtl-font="tanha"] body {
+  font-family: "Redis Eye Tanha", Vazirmatn, Tahoma, Arial, sans-serif;
 }
 h2,
 h3,

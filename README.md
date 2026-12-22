@@ -24,7 +24,7 @@ A profile accepts `url` (redis or rediss), host/port with optional username and 
 Mount the exported Fetch handler on /redis and all descendants with GET and POST. Construct it once per application process. Supply a fixed origin, your own session verifier and profiles from server-only configuration. Enforce identity and permission on each request.
 
 ```ts
-import {createRedisEye, type RedisEyeProfile} from "@feshkalialiakbar-spec/redis-eye";
+import {createRedisEye, type RedisEyeProfile} from "@alirezashon/redis-eye";
 export function mount(profiles: RedisEyeProfile[], verify: (r: Request) => Promise<string | null>) {
   return createRedisEye({
     profiles, origin: "https://admin.example.org", language: "fa", backPath: "/",

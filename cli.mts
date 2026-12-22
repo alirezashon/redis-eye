@@ -6,7 +6,29 @@ import { readFileSync } from "node:fs";
 import { createRedisEye } from "./index.mjs";
 
 const env = process.env;
+if (process.argv.includes("--help") || process.argv.includes("-h")) {
+  console.log(`Redis Eye · local Redis explorer
+
+  npx @alirezashon/redis-eye
+  http://127.0.0.1:4312/redis   user: admin
+
+  REDIS_EYE_PASSWORD   Required dashboard password (12+ characters)
+  REDIS_URL            Default redis://127.0.0.1:6379
+  REDIS_EYE_PREFIX     Restrict keys to this prefix
+  REDIS_EYE_CONFIG     JSON profiles file instead of URL, prefix and write settings
+  REDIS_EYE_WRITE      Set 1 to enable edits on the default profile
+  REDIS_EYE_PORT       Loopback HTTP port, default 4312
+  REDIS_EYE_LANGUAGE   en, fa or ar
+  REDIS_EYE_RTL_FONT   system (default) or tanha
+
+  https://alirezashon.github.io/redis-eye/docs/`);
+  process.exit(0);
+}
 const port = Number(env.REDIS_EYE_PORT || 4312);
+if (!Number.isInteger(port) || port < 1 || port > 65535) {
+  console.error("REDIS_EYE_PORT must be an integer from 1 through 65535.");
+  process.exit(1);
+}
 const origin = "http://127.0.0.1:" + port;
 const password = env.REDIS_EYE_PASSWORD;
 if (!password || password.length < 12) {
@@ -31,6 +53,7 @@ const profiles = env.REDIS_EYE_CONFIG
 const handle = createRedisEye({
   profiles,
   origin,
+  rtlFont: env.REDIS_EYE_RTL_FONT === "tanha" ? "tanha" : "system",
   language:
     env.REDIS_EYE_LANGUAGE === "fa"
       ? "fa"

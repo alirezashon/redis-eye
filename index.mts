@@ -55,6 +55,7 @@ export function createRedisEye({
   origin,
   basePath = "/redis",
   language = "en",
+  rtlFont = "system",
   audit,
   backPath,
 }: RedisEyeOptions) {
@@ -63,6 +64,7 @@ export function createRedisEye({
     !Array.isArray(profiles) ||
     !/^\/(?!\/)[\w/-]*[\w-]$/.test(basePath) ||
     !["en", "ar", "fa"].includes(language) ||
+    !["system", "tanha"].includes(rtlFont) ||
     new URL(origin).origin !== origin ||
     (backPath && !/^\/(?!\/)[\w/-]*$/.test(backPath))
   )
@@ -84,6 +86,7 @@ export function createRedisEye({
     connections.set(p.id, p);
   }
   const loaded = new Map<string, string>();
+  let tanha: Buffer<ArrayBuffer> | undefined;
   const actions: AuditEvent[] = [];
   let active = 0;
   // Per handler budget, shared across connections to limit load on the same server.
@@ -96,10 +99,11 @@ export function createRedisEye({
       return json({ error: "missing" }, 404);
     const route = pathname.slice(basePath.length + 1);
     const rpc = route === "rpc";
+    const font = route === "fonts/Tanha.woff2" && rtlFont === "tanha";
     if (
       rpc
         ? request.method !== "POST"
-        : request.method !== "GET" || !assets.has(route)
+        : request.method !== "GET" || (!assets.has(route) && !font)
     )
       return json({ error: "missing" }, 404);
     if (
@@ -118,6 +122,12 @@ export function createRedisEye({
     }
     if (identity instanceof Response) return identity;
     if (!identity?.subject) return json({ error: "unauthorized" }, 401);
+    if (font) {
+      tanha ??= await readFile(new URL("../ui/fonts/Tanha.woff2", import.meta.url));
+      return new Response(tanha, {
+        headers: { ...security, "Content-Type": "font/woff2" },
+      });
+    }
     if (!rpc) {
       const [file, mime] = assets.get(route)!;
       if (!loaded.has(file)) {
@@ -128,6 +138,7 @@ export function createRedisEye({
             ? text
             : text
                 .replaceAll("__ROOT__", basePath)
+                .replaceAll("__RTL_FONT__", rtlFont)
                 .replaceAll("__LOCALE__", language),
         );
       }

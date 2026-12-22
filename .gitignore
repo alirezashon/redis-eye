@@ -9,3 +9,6 @@ config.local.*
 .private/
 .DS_Store
 dist/
+output/
+.playwright-cli/
+website/out/

@@ -32,6 +32,8 @@ export interface RedisEyeOptions {
   basePath?: string;
   backPath?: string;
   language?: "fa" | "en" | "ar";
+  /** Enable the bundled Tanha font for Persian and Arabic screens. */
+  rtlFont?: "system" | "tanha";
   origin: string;
   authorize: (request: Request) => RedisEyeIdentity | Promise<RedisEyeIdentity>;
   audit?: (event: AuditEvent) => void | Promise<void>;
