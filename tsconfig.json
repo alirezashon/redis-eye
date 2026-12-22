@@ -1,0 +1,14 @@
+{
+  "compilerOptions": {
+    "strict": true,
+    "target": "ES2023",
+    "module": "NodeNext",
+    "types": ["node"],
+    "lib": ["ES2024", "DOM", "DOM.Iterable", "DOM.AsyncIterable"],
+    "skipLibCheck": true,
+    "declaration": true,
+    "outDir": "dist",
+    "noEmitOnError": true
+  },
+  "include": ["*.mts"]
+}
