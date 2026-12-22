@@ -34,7 +34,7 @@
   "scripts": {
     "build": "tsc",
     "prepare": "node scripts/prepare.mjs",
-    "site": "npm run build && node website/build.mjs",
+    "site": "npm run build && node website/build.mjs && node website/check.mjs",
     "test:package": "node scripts/test-package.mjs",
     "test": "npm run build && node --test test/*.test.mjs",
     "start": "node dist/cli.mjs"
