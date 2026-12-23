@@ -6,6 +6,18 @@ Start with a read-only Redis account and a private network. Use Redis ACLs and i
 
 Use Exact match for a known key. Name and glob searches use incremental SCAN. Continue to the next page even if an intermediate page is empty. Value search reads up to 8 KiB per string. Soon means within one hour. The JSON preview preserves the original text for copying.
 
+## Why is a key missing?
+
+1. Run `PING` and `DBSIZE` in the same profile. A nonzero total can include keys outside your prefix.
+2. Check `EXISTS` with the relative key name. With the prefix `store:`, use `cart:42` in Redis Eye and `store:cart:42` in redis-cli.
+3. If the key exists, check `TTL` and `TYPE`. A short expiry can explain a disappearing result. For a hash, try `HGET` or `HMGET` instead of `GET`.
+
+```sh
+redis-cli --scan --pattern 'store:cart:*'
+```
+
+Explorer handles [SCAN](https://redis.io/docs/latest/commands/scan/) internally. In redis-cli, follow each returned cursor until it reaches zero. A changing dataset may yield duplicates.
+
 ## Opt in to edits
 
 The standalone CLI enables edits only with `REDIS_EYE_WRITE=1` for its single profile or `writable: true` in a configuration file. Embedded use also requires `write: true` from the authorized identity. Limit edits to relative prefixes.

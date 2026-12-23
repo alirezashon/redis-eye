@@ -59,12 +59,44 @@ export function metadata({
   pkg,
   repo,
   defaultUrl,
+  entry,
 }) {
   const docs = index >= 0;
-  const title = docs
-    ? t.sections[index] + " · Redis Eye"
-    : "Redis Eye · " + meta[language][0];
-  const description = docs ? meta[language][index + 1] : t.summary;
+  const titles = {
+    en: [
+      "Install Redis Eye for Node.js",
+      "Integrate Redis Eye with Node.js and Next.js",
+      "Redis troubleshooting and access controls",
+      "Redis CLI commands with examples and results",
+    ],
+    fa: [
+      "نصب و راه‌اندازی ردیس آی در Node.js",
+      "اتصال ردیس آی به Node.js و Next.js",
+      "عیب‌یابی ردیس و مدیریت دسترسی",
+      "مرجع فارسی دستورهای Redis CLI با مثال و خروجی",
+    ],
+    ar: [
+      "تثبيت Redis Eye في Node.js",
+      "دمج Redis Eye مع Node.js وNext.js",
+      "تشخيص مشكلات Redis وضبط الصلاحيات",
+      "دليل أوامر Redis CLI مع أمثلة ونتائج",
+    ],
+  };
+  const purpose = entry?.description[language];
+  const title = entry
+    ? `Redis ${entry.name} · ${purpose} | Redis Eye`
+    : docs
+      ? titles[language][index] + (index < 2 ? "" : " · Redis Eye")
+      : "Redis Eye · " + meta[language][0];
+  const description = entry
+    ? {
+        en: `${purpose} with Redis ${entry.name}. Try ${entry.example} in Redis Eye, compare the redis-cli example and interpret the reply.`,
+        fa: `دستور ${entry.name} در ردیس برای ${purpose}. مثال ${entry.example} در ردیس آی، اجرای آن در Redis CLI و توضیح خروجی.`,
+        ar: `أمر ${entry.name} في Redis من أجل ${purpose}. جرّب ${entry.example} في Redis Eye وقارن مع مثال Redis CLI واقرأ شرح النتيجة.`,
+      }[language]
+    : docs
+      ? meta[language][index + 1]
+      : t.summary;
   const image =
     url +
     "screens/" +
@@ -88,7 +120,12 @@ export function metadata({
   const home = url + (language === "en" ? "" : language + "/");
   const crumbs = [{ name: "Redis Eye", item: home }];
   if (docs) crumbs.push({ name: t.guides, item: home + "docs/" });
-  if (index > 0) crumbs.push({ name: t.sections[index], item: here });
+  if (index > 0)
+    crumbs.push({
+      name: t.sections[index],
+      item: entry ? home + "docs/commands/" : here,
+    });
+  if (entry) crumbs.push({ name: entry.name, item: here });
   const page = {
     "@type": docs ? "TechArticle" : "WebPage",
     name: title,
@@ -97,7 +134,17 @@ export function metadata({
     image,
     inLanguage: language,
     url: here,
-    about: { "@id": url + "#app" },
+    about: entry
+      ? [
+          { "@id": url + "#app" },
+          {
+            "@type": "Thing",
+            name: "Redis " + entry.name,
+            sameAs: entry.source,
+          },
+        ]
+      : { "@id": url + "#app" },
+    ...(entry ? { citation: entry.source, articleSection: t.sections[3] } : {}),
   };
   const graph = [page, product];
   if (docs)

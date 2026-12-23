@@ -41,6 +41,18 @@ DBSIZE
 
 Expect `PONG` followed by a key count for the entire selected database. A zero count means the connection works and the database is empty. Use Explorer to select a key. Open Overview to compare memory, throughput and latency.
 
+## Inspect a shopping cart
+
+Open the [sample store](../play/) and search for `cart:*`. Select `cart:42`. In Console, use [TYPE](commands/type/) to choose the right reader, then [GET](commands/get/) to see the JSON and [TTL](commands/ttl/) to check the remaining lifetime.
+
+```text
+TYPE cart:42
+GET cart:42
+TTL cart:42
+```
+
+The demo reports `string`, a cart with three items and `1800` seconds left. These sample values stay fixed. In your own database, run the commands separately and expect the lifetime to decrease.
+
 ## Change language or font
 
 The menu remembers English, Persian or Arabic in this browser. To change the default for new visitors, configure the environment before starting.

@@ -52,15 +52,87 @@ for (const pre of document.querySelectorAll("pre")) {
 }
 const search = document.querySelector("#search");
 if (search) {
-  search.oninput = () => {
-    const q = search.value.trim().toLowerCase();
+  const filters = [...document.querySelectorAll("[data-filter]")];
+  const families = [...document.querySelectorAll(".family")];
+  const status = document.querySelector("#matches");
+  const rows = [...document.querySelectorAll(".command")];
+  const normalize = (s) =>
+    s
+      .toLowerCase()
+      .replaceAll("ي", "ی")
+      .replaceAll("ك", "ک")
+      .replace(/\u200c/g, " ");
+  const entries = rows.map((row) => [
+    row,
+    normalize(row.textContent + " " + row.dataset.search),
+  ]);
+  function update() {
+    const active = filters.find((f) => f.hash === location.hash) ?? filters[0];
+    const group = active.dataset.filter;
+    const query = normalize(search.value.trim());
+    const terms = query.split(/\s+/);
+    for (const f of filters) {
+      if (f === active) f.setAttribute("aria-current", "true");
+      else f.removeAttribute("aria-current");
+    }
     let count = 0;
-    for (const row of document.querySelectorAll(".command")) {
-      row.hidden = !row.textContent.toLowerCase().includes(q);
+    for (const [row, text] of entries) {
+      row.hidden =
+        (group !== "all" && row.parentElement.id !== group) ||
+        !terms.every((word) => text.includes(word));
       if (!row.hidden) count++;
     }
-    document.querySelector("#empty").hidden = count > 0;
+    for (const section of families) {
+      const size = section.querySelectorAll(".command:not([hidden])").length;
+      section.hidden = !size;
+      section.querySelector("small").textContent = size;
+    }
+    document.querySelector("#empty").hidden = count !== 0;
+    status.hidden = group === "all" && !query;
+    status.querySelector("span").textContent =
+      active.dataset.label + " · " + count + " / " + rows.length;
+  }
+  search.oninput = update;
+  const setGroup = (hash) => {
+    history.replaceState(null, "", location.pathname + location.search + hash);
+    lang.querySelectorAll("a").forEach((l) => (l.hash = hash));
+    update();
+    if (search.getBoundingClientRect().top < 100)
+      search.scrollIntoView({ block: "center" });
   };
+  for (const f of filters)
+    f.addEventListener("click", (e) => {
+      if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+      e.preventDefault();
+      setGroup(f.hash === "#all" ? "" : f.hash);
+    });
+  status.querySelector("button").onclick = () => {
+    search.value = "";
+    setGroup("");
+    search.focus();
+  };
+  addEventListener("keydown", (e) => {
+    if (
+      e.key === "/" &&
+      document.activeElement !== search &&
+      !e.altKey &&
+      !e.ctrlKey &&
+      !e.metaKey
+    ) {
+      e.preventDefault();
+      search.focus();
+      search.select();
+    } else if (e.target === search && e.key === "Enter" && !e.isComposing) {
+      const visible = rows.filter((row) => !row.hidden);
+      const exact = visible.find(
+        (row) => normalize(row.dataset.name) === normalize(search.value.trim()),
+      );
+      (exact ?? visible[0])?.click();
+    }
+  });
+  addEventListener("hashchange", update);
+  addEventListener("pageshow", update);
+  update();
 }
 const anchors = document.querySelectorAll("[data-track]");
 if (anchors.length) {

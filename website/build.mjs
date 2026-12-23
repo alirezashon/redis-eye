@@ -1,11 +1,21 @@
-import { metadata, screenshot } from "./seo.mjs";
+import { metadata } from "./seo.mjs";
 import { readFileSync, writeFileSync, mkdirSync, cpSync } from "node:fs";
 import { dirname } from "node:path";
-import { marked } from "marked";
+import { createHash } from "node:crypto";
+import { renderDocs, route } from "./docs.mjs";
 import { copy, languages } from "./copy.mjs";
-import { commands } from "../dist/commands.mjs";
 
 const read = (file) => readFileSync(file, "utf8");
+const versioned = (file) =>
+  file +
+  "?v=" +
+  createHash("sha256")
+    .update(read("website/" + file))
+    .digest("hex")
+    .slice(0, 10);
+const css = versioned("style.css"),
+  siteJs = versioned("site.js"),
+  transit = versioned("transit.js");
 const pkg = JSON.parse(read("package.json"));
 const url = pkg.homepage;
 const repo = "https://github.com/alirezashon/redis-eye";
@@ -24,7 +34,9 @@ const inline = (s) =>
   );
 const folder = (l) => (l === "en" ? "" : l + "/");
 const install = pkg.name;
+const npm = "https://www.npmjs.com/package/" + install;
 const icons = {
+  npm: '<path fill="currentColor" stroke="none" fill-rule="evenodd" d="M1 1h22v22H1z M6 6v12h4V9h4v9h4V6z"/>',
   globe:
     '<circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/>',
   down: '<path d="m6 9 6 6 6-6"/>',
@@ -43,8 +55,10 @@ const icon = (id) =>
 for (const file of [
   "eye.js",
   "site.js",
+  "transit.js",
   "style.css",
   "logo.svg",
+  "stack.svg",
   "google4b703fcf2759de91.html",
   "fonts",
   "screens",
@@ -56,9 +70,6 @@ for (const name of ["app", "commands", "insights", "i18n"])
 asset("ui/style.css", "demo/style.css");
 asset("ui/fonts", "demo/fonts");
 asset("website/demo.mjs", "demo/rpc.mjs");
-const topics = ["start", "integration", "operations", "commands"];
-const route = (i) =>
-  i < 0 ? "" : i === 0 ? "docs/" : "docs/" + topics[i] + "/";
 const sitemap = [];
 for (const [language, t] of Object.entries(copy)) {
   const localized = folder(language);
@@ -72,9 +83,10 @@ for (const [language, t] of Object.entries(copy)) {
       '<head><meta name="robots" content="noindex"><meta http-equiv="Content-Security-Policy" content="connect-src \'none\'">',
     );
   save(localized + "play/index.html", html);
-  function page(index, body) {
+  function page(index, body, entry) {
     const docs = index >= 0;
-    const path = localized + route(index);
+    const suffix = route(index) + (entry ? entry.slug + "/" : "");
+    const path = localized + suffix;
     const base = "../".repeat(path.split("/").length - 1) || "./";
     const home = base + localized;
     const head = metadata({
@@ -85,7 +97,8 @@ for (const [language, t] of Object.entries(copy)) {
       path,
       pkg,
       repo,
-      defaultUrl: url + route(index),
+      entry,
+      defaultUrl: url + suffix,
     });
     const brand = `<a class="brand" dir="ltr" href="${home}"><img src="${base}logo.svg" alt="" width="42" height="34">Redis Eye</a>`;
     const link = (id, label) =>
@@ -100,26 +113,27 @@ ${head}<meta name="theme-color" content="#090910">
 <link rel="canonical" href="${url + path}">${Object.keys(copy)
         .map(
           (l) =>
-            `<link rel="alternate" hreflang="${l}" href="${url + folder(l) + route(index)}">`,
+            `<link rel="alternate" hreflang="${l}" href="${url + folder(l) + suffix}">`,
         )
         .join("")}
-<link rel="icon" href="${base}logo.svg"><link rel="stylesheet" href="${base}style.css">
-<script src="${base}site.js" type="module"></script>${docs ? "" : `<script src="${base}eye.js" type="module"></script>`}</head>
+<link rel="icon" href="${base}logo.svg"><link rel="stylesheet" href="${base}${css}">
+<script src="${base}${transit}" type="module"></script><script src="${base}${siteJs}" type="module"></script>${docs ? "" : `<script src="${base}eye.js" type="module"></script>`}</head>
 <body><a class="skip" href="#main">${t.skip}</a>
 <header><div class="wrap top">${brand}
-<nav id="navigation" class="navigation">${link("overview", t.overview)}${link("features", t.features)}${link("playground", t.demo)}<a href="${home}docs/" class="${docs ? "active" : ""}">${t.docs}</a></nav>
+<nav id="navigation" class="navigation">${link("overview", t.overview)}${link("features", t.features)}${link("playground", t.demo)}<a href="${home}docs/" class="${docs && index !== 3 ? "active" : ""}">${t.docs}</a><a href="${home}docs/commands/" class="${index === 3 ? "active" : ""}" dir="ltr">Redis CLI</a></nav>
 <div class="tools"><details class="languages"><summary aria-label="${t.language}">${icon("globe")} ${language.toUpperCase()} ${icon("down")}</summary>
 <div>${Object.entries(languages)
         .map(
           ([l, name]) =>
-            `<a lang="${l}" href="${base + folder(l) + route(index)}" ${l === language ? 'aria-current="page"' : ""}>${name}</a>`,
+            `<a lang="${l}" href="${base + folder(l) + suffix}" ${l === language ? 'aria-current="page"' : ""}>${name}</a>`,
         )
         .join("")}</div></details>
+<a href="${npm}" class="npm" aria-label="Redis Eye on npm" title="Redis Eye · npm">${icon("npm")}</a>
 <a href="${repo}" class="git" aria-label="GitHub">${icon("git")}<span>GitHub</span> ${icon("external")}</a>
 <button type="button" aria-expanded="false" aria-controls="navigation" aria-label="${t.menu}" class="toggle">${icon("menu")}</button></div>
 </div></header>
 <main id="main">${body}</main>
-<footer class="wrap">${brand}<a href="${repo}">${t.repo}</a><a href="https://www.npmjs.com/package/${pkg.name}">npm</a><a href="${home}docs/">${t.guides}</a><a href="https://alirezashon.github.io/money-tour/">Money Tour ${icon("external")}</a></footer>
+<footer class="wrap">${brand}<a href="${repo}">${t.repo}</a><a href="${npm}">npm ${icon("external")}</a><a href="${home}docs/commands/">${t.sections[3]}</a><a href="${home}docs/">${t.guides}</a><a href="https://alirezashon.github.io/money-tour/">Money Tour ${icon("external")}</a></footer>
 <template id="copy-template"><button class="copy" aria-label="${t.copy}" title="${t.copy}">${icon("copy")}${icon("check")}<span role="status">${t.copied}</span></button></template>
 </body></html>`,
     );
@@ -135,44 +149,18 @@ ${head}<meta name="theme-color" content="#090910">
     `<div class="story wrap" id="overview">
  <div class="sky" aria-hidden="true"><div class="art" dir="ltr" data-scene="-1"><canvas width="1560" height="1100" id="optic"></canvas>${info.map((v, i) => `<div class="readout" data-i="${i}"><span>${steps[i]}</span><strong>${v}</strong></div>`).join("")}</div></div>
  <div class="hero"><div class="intro">
- <div class="version" dir="ltr"><span>v${pkg.version}</span>Node.js 22.17+</div>
+ <div class="version" dir="ltr"><a href="${npm}"><span>npm · v${pkg.version}${icon("external")}</span></a>Node.js 22.17+</div>
  <h1 dir="ltr">Redis Eye</h1>
  <p>${inline(t.summary)}</p></div>
  <div class="actions"><pre class="install" dir="ltr">${icon("terminal")}<code><em>npm i</em> ${install}</code></pre>
  <div class="buttons"><a class="button primary" href="docs/">${t.start}${icon("next")}</a><a class="button" href="#playground">${icon("play")}${t.try}</a></div></div>
  <a class="scroll" href="#features">${icon("mouse")}${t.scroll}${icon("down")}</a></div>
- <section id="features">${t.chapters.map(([title, text], i) => `<article class="scene"><div><code dir="ltr">${icon("terminal")} ${steps[i]}</code><h2>${title}</h2><p>${inline(text)}</p></div></article>`).join("")}</section></div>
+ <section id="features">${t.chapters.map(([title, text], i) => `<article class="scene"><div><a href="${["docs/operations/#search", "docs/commands/get/", "docs/commands/ttl/"][i]}"><code dir="ltr">${icon("terminal")} ${steps[i]} ${icon("external")}</code></a><h2>${title}</h2><p>${inline(text)}</p></div></article>`).join("")}</section></div>
  <section class="wrap demo" id="playground"><div><div><h2>${t.demoTitle}</h2><p>${inline(t.demoText)}</p></div><a class="button" href="play/" target="_blank" rel="noopener">${t.expand} ${icon("external")}</a></div>
  <iframe src="play/" loading="lazy" title="${t.demoTitle}"></iframe></section>
  <section class="wrap fin"><h2>${t.help}</h2><p>${inline(t.route)}</p><a class="button primary" href="docs/">${t.start}${icon("next")}</a></section>`,
   );
-  for (let i = 0; i < topics.length; i++) {
-    const r = i ? "../" : "./";
-    const docLink = (n) => r + route(n).slice(5);
-    let content =
-      i === 3
-        ? `<h1>${t.sections[i]}</h1><input id="search" type="search" aria-label="${t.search}" placeholder="${t.search} · ${commands.length}"><p hidden id="empty">${t.none}</p>
-    ${commands.map((c) => `<section class="command"><h3 dir="ltr">${escape(c.usage)}</h3><p>${c.description[language]}</p><pre><code>${escape(c.example)}</code></pre></section>`).join("")}`
-        : marked.parse(
-            read(
-              "docs/" + topics[i] + (rtl ? "." + language : "") + ".md",
-            ).replaceAll("npm i @alirezashon/redis-eye", "npm i " + install),
-          );
-    const picture = (n) => screenshot(language, basePath, n);
-    const basePath = "../".repeat((localized + route(i)).split("/").length - 1);
-    if (i === 0) {
-      content = content.replace("</p>", "</p>" + picture(1));
-      content += picture(0);
-    }
-    if (i === 1) content += picture(0);
-    if (i === 2) content = content.replace("</p>", "</p>" + picture(2));
-    if (i === 3) content = content.replace("</h1>", "</h1>" + picture(3));
-    page(
-      i,
-      `<div class="wrap docs"><aside><strong>${t.guides}</strong>${t.sections.map((s, n) => `<a href="${docLink(n)}" ${i === n ? 'aria-current="page"' : ""}>${s}</a>`).join("")}</aside>
-   <article>${content}${i < 3 ? `<a class="button next" href="${docLink(i + 1)}">${t.sections[i + 1]} ${icon("next")}</a>` : ""}</article></div>`,
-    );
-  }
+  renderDocs({ language, t, page, pkg, npm, icon, escape });
 }
 save(
   "sitemap.xml",

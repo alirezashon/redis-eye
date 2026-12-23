@@ -1,0 +1,27 @@
+<svg viewBox="0 0 330 210" xmlns="http://www.w3.org/2000/svg" fill="none">
+ <defs>
+  <radialGradient id="halo"><stop stop-color="#ce517a" stop-opacity=".24"/><stop offset=".56" stop-color="#682ec4" stop-opacity=".12"/><stop offset="1" stop-color="#6b3683" stop-opacity="0"/></radialGradient>
+  <linearGradient id="glass" x1="0" y1="0" x2=".82" y2="1"><stop stop-color="#242037"/><stop offset=".5" stop-color="#101020"/><stop offset="1" stop-color="#39204a"/></linearGradient>
+  <linearGradient id="rim"><stop stop-color="#feac86"/><stop offset=".38" stop-color="#ff686f"/><stop offset=".7" stop-color="#ca6eda"/><stop offset="1" stop-color="#9679ff"/></linearGradient>
+  <linearGradient id="edge"><stop stop-color="#984acc"/><stop offset=".17" stop-color="#331945"/><stop offset=".5" stop-color="#983ead"/><stop offset=".54" stop-color="#44205e"/><stop offset="1" stop-color="#180f42"/></linearGradient>
+  <linearGradient id="top"><stop stop-color="#f87e63"/><stop offset=".09" stop-color="#8d3640"/><stop offset=".45" stop-color="#5d2039"/><stop offset=".53" stop-color="#e95d66"/><stop offset=".58" stop-color="#963052"/><stop offset="1" stop-color="#321943"/></linearGradient>
+  <path id="plate" d="M-84 5Q-94 0 -83-6L-10-40Q0-45 10-40L83-6Q94 0 84 5L10 40Q0 45-10 40Z"/>
+  <path id="lip" d="M-88.8 0V11Q-89 14 -83 17L-10 52Q0 57 10 52L83 17Q89 14 88.8 11V0Z"/>
+  <g id="layer" stroke="#a477ff" stroke-width="1"><use href="#lip" fill="url(#edge)"/><use href="#plate" fill="url(#glass)"/><use href="#plate" transform="scale(.82)" stroke-opacity=".4"/></g>
+  <path id="star" d="M-6 0Q0 0 0-7Q0 0 6 0Q0 0 0 7Q0 0-6 0" fill="#ffe0bd" stroke="#ff8e8e"/>
+ </defs>
+ <ellipse cx="165" cy="110" rx="165" ry="100" fill="url(#halo)"/>
+ <g stroke="#a38aea" stroke-opacity=".3" stroke-dasharray="2 5"><path d="M10 58l263 128M57 24l258 126M14 160L279 31M52 187L320 57"/><path d="M166 14v186"/></g>
+ <g transform="translate(166 71)">
+  <use href="#plate" transform="translate(0 68) scale(1.29)" stroke="#ad81ff" stroke-opacity=".27"/>
+  <use href="#layer" y="55" opacity=".68"/><use href="#layer" y="28"/>
+  <use href="#lip" fill="url(#top)" stroke="url(#rim)"/>
+  <use href="#plate" fill="url(#glass)" stroke="url(#rim)" stroke-width="2"/>
+  <use href="#plate" transform="scale(.88)" stroke="url(#rim)" stroke-opacity=".45"/>
+  <path d="M-29 -4L-5 7L-29 18M-4 -13L28 2" transform="matrix(1 0 0 -1 0 1)" stroke="#ffae99" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+  <g fill="#ffc69f"><circle cx="-74" cy="16" r="1.8"/><circle cx="-67" cy="19.5" r="1.8"/><circle cx="-60" cy="23" r="1.8"/></g>
+ </g>
+ <use href="#star" x="67" y="53"/><use href="#star" x="269" y="122"/>
+ <g fill="#fb8c84"><circle cx="61" cy="138" r="2"/><circle cx="271" cy="58" r="2"/><circle cx="97" cy="26" r="1"/></g>
+ <g stroke="#ac87ff"><circle cx="284" cy="83" r="3"/><circle cx="42" cy="98" r="3"/></g>
+</svg>
